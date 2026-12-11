@@ -266,13 +266,37 @@
 
             const [customValue, setCustomValue] = useState(null);
 
+            // 自訂分數彈窗狀態
+            const [customModalOpen, setCustomModalOpen] = useState(false);
+            const [customInput, setCustomInput] = useState('');
+            const [customError, setCustomError] = useState('');
+            const customInputRef = useRef(null);
+
             const editCustom = () => {
-                const input = window.prompt('輸入分數（-999 到 999 的整數，不含 0）', customValue ?? '');
-                if (input === null) return;
-                const n = Number(input);
-                if (Number.isInteger(n) && n !== 0 && Math.abs(n) <= 999) setCustomValue(n);
-                else window.alert('請輸入 -999 到 999 的整數（不含 0）');
+                setCustomInput(customValue !== null ? String(customValue) : '');
+                setCustomError('');
+                setCustomModalOpen(true);
             };
+
+            const closeCustomModal = () => setCustomModalOpen(false);
+
+            const submitCustom = () => {
+                const text = customInput.trim();
+                const n = Number(text);
+                if (text !== '' && Number.isInteger(n) && n !== 0 && Math.abs(n) <= 999) {
+                    setCustomValue(n);
+                    setCustomModalOpen(false);
+                } else {
+                    setCustomError('請輸入 -999 到 999 的整數（不含 0）');
+                }
+            };
+
+            useEffect(() => {
+                if (customModalOpen && customInputRef.current) {
+                    customInputRef.current.focus();
+                    customInputRef.current.select();
+                }
+            }, [customModalOpen]);
             
             // 觸控拖曳狀態
             const [touchDrag, setTouchDrag] = useState({ active: false, x: 0, y: 0, value: null });
@@ -421,6 +445,38 @@
                         </button>
                         <button onClick={confirmReset} className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 shadow-md font-bold flex items-center gap-2 transition-transform active:scale-95">
                             <Eraser size={20} /> 擦乾淨
+                        </button>
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {/* 自訂分數 Modal */}
+                {customModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={closeCustomModal}>
+                    <div className="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-fade-in border-4 border-gray-200 transform -rotate-1" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-2xl font-bold text-gray-800 mb-2 font-tw-bold">自訂分數</h3>
+                        <p className="text-gray-600 mb-4 font-tw-bold text-base">輸入 -999 到 999 的整數（不含 0）</p>
+                        <input
+                            ref={customInputRef}
+                            type="text"
+                            inputMode="numeric"
+                            value={customInput}
+                            onChange={(e) => { setCustomInput(e.target.value); setCustomError(''); }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') submitCustom();
+                                if (e.key === 'Escape') closeCustomModal();
+                            }}
+                            style={{ userSelect: 'text', WebkitUserSelect: 'text' }}
+                            className="w-full text-center text-3xl font-tw-bold border-b-2 border-gray-700 focus:border-[#355d79] bg-transparent outline-none pb-1 text-gray-800"
+                        />
+                        <div className="h-6 mt-2 text-center text-sm text-red-600 font-tw-bold">{customError}</div>
+                        <div className="flex gap-4 justify-end mt-2">
+                        <button onClick={closeCustomModal} className="px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-600 hover:bg-gray-100 font-tw-bold flex items-center gap-2 transition-colors">
+                            <X size={20} /> 取消
+                        </button>
+                        <button onClick={submitCustom} className="px-4 py-2 rounded-lg bg-[#355d79] text-white hover:bg-[#2b4c63] shadow-md font-tw-bold transition-transform active:scale-95">
+                            確定
                         </button>
                         </div>
                     </div>
@@ -603,4 +659,3 @@
     </script>
 </body>
 </html>
-
